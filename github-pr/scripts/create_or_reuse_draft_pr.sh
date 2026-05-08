@@ -62,14 +62,163 @@ list_meaningful_commit_subjects() {
   done
 }
 
-build_pr_title() {
+fallback_title_candidate() {
   base_ref="$1"
   title_subject="$(list_meaningful_commit_subjects "$base_ref" | head -n 1 || true)"
   if [ -n "$title_subject" ]; then
     printf '%s\n' "$title_subject"
   else
-    printf '%s\n' "$branch"
+    printf '%s\n' "$branch" | sed 's/[-_][-_]*/ /g; s/[[:space:]][[:space:]]*/ /g; s/^[[:space:]]*//; s/[[:space:]]*$//'
   fi
+}
+
+list_recent_pr_titles() {
+  gh pr list \
+    --state all \
+    --limit 50 \
+    --json title \
+    --jq '.[].title' 2>/dev/null || true
+}
+
+infer_pr_title_style() {
+  awk '
+    NF {
+      total++
+      if ($0 ~ /^[a-z][a-z0-9-]*(\([^)][^)]*\))?!?: /) {
+        conventional++
+      }
+      if ($0 ~ /^\[[^]]+\][[:space:]]+/) {
+        bracket++
+        prefix = $0
+        sub(/].*/, "]", prefix)
+        bracket_prefix[prefix]++
+      }
+      if ($0 ~ /^[A-Z]/) {
+        sentence++
+      }
+    }
+    END {
+      if (total == 0) {
+        exit
+      }
+      if (conventional >= 3 && conventional * 2 >= total) {
+        print "conventional"
+        exit
+      }
+      best_prefix = ""
+      best_count = 0
+      for (prefix in bracket_prefix) {
+        if (bracket_prefix[prefix] > best_count) {
+          best_prefix = prefix
+          best_count = bracket_prefix[prefix]
+        }
+      }
+      if (best_count >= 3 && best_count * 2 >= total) {
+        print "bracket:" best_prefix
+        exit
+      }
+      if (sentence >= 3 && sentence * 2 >= total) {
+        print "sentence"
+      }
+    }
+  '
+}
+
+title_has_conventional_prefix() {
+  printf '%s\n' "$1" | awk 'BEGIN { ok = 1 } /^[a-z][a-z0-9-]*(\([^)][^)]*\))?!?: / { ok = 0 } END { exit ok }'
+}
+
+infer_conventional_type() {
+  text="$(printf '%s %s\n' "$1" "$branch" | tr '[:upper:]' '[:lower:]')"
+  case "$text" in
+    *fix*|*bug*|*error*|*fail*|*broken*|*issue*)
+      printf 'fix\n'
+      ;;
+    *doc*|*readme*)
+      printf 'docs\n'
+      ;;
+    *test*|*spec*)
+      printf 'test\n'
+      ;;
+    *refactor*)
+      printf 'refactor\n'
+      ;;
+    *ci*|*workflow*|*action*)
+      printf 'ci\n'
+      ;;
+    *build*|*dep*|*package*)
+      printf 'build\n'
+      ;;
+    *style*|*format*|*lint*)
+      printf 'style\n'
+      ;;
+    *perf*|*optimi*)
+      printf 'perf\n'
+      ;;
+    *chore*|*release*|*config*)
+      printf 'chore\n'
+      ;;
+    *)
+      printf 'feat\n'
+      ;;
+  esac
+}
+
+strip_leading_conventional_word() {
+  type="$1"
+  summary="$2"
+  printf '%s\n' "$summary" | sed "s/^$type[[:space:]][[:space:]]*//I; s/^[[:space:]]*//; s/[[:space:]]*$//"
+}
+
+capitalize_title() {
+  awk '
+    {
+      first = substr($0, 1, 1)
+      rest = substr($0, 2)
+      print toupper(first) rest
+    }
+  '
+}
+
+apply_existing_pr_title_style() {
+  candidate="$1"
+  recent_titles="$(list_recent_pr_titles)"
+  style="$(printf '%s\n' "$recent_titles" | infer_pr_title_style)"
+
+  case "$style" in
+    conventional)
+      if title_has_conventional_prefix "$candidate"; then
+        printf '%s\n' "$candidate"
+      else
+        type="$(infer_conventional_type "$candidate")"
+        summary="$(strip_leading_conventional_word "$type" "$candidate")"
+        [ -n "$summary" ] || summary="$candidate"
+        printf '%s: %s\n' "$type" "$summary"
+      fi
+      ;;
+    bracket:*)
+      prefix="${style#bracket:}"
+      case "$candidate" in
+        "$prefix"*)
+          printf '%s\n' "$candidate"
+          ;;
+        *)
+          printf '%s %s\n' "$prefix" "$candidate"
+          ;;
+      esac
+      ;;
+    sentence)
+      printf '%s\n' "$candidate" | capitalize_title
+      ;;
+    *)
+      printf '%s\n' "$candidate"
+      ;;
+  esac
+}
+
+build_pr_title() {
+  base_ref="$1"
+  apply_existing_pr_title_style "$(fallback_title_candidate "$base_ref")"
 }
 
 build_pr_body() {
@@ -289,7 +438,7 @@ if [ -n "$base" ]; then
 fi
 
 if [ -n "$body" ] && [ -z "$title" ]; then
-  title="$branch"
+  title="$pr_title"
 fi
 
 if [ -n "$title" ] || [ -n "$body" ]; then

@@ -1,4 +1,4 @@
 interface:
   display_name: "GitHub PR"
   short_description: "Create or reuse a draft GitHub PR for the current branch."
-  default_prompt: "Use this skill when the user wants to prepare a branch for review or create a draft pull request: inspect the branch state, analyze the PR diff and relevant local code to derive a meaningful title and description, commit and push the current work when needed, then create or reuse the draft PR for the current branch."
+  default_prompt: "Use this skill when the user wants to prepare a branch for review or create a draft pull request: inspect the branch state, inspect recent pull request titles in the target repository to match the local title style, analyze the PR diff and relevant local code to derive a meaningful title and description, commit and push the current work when needed, then create or reuse the draft PR for the current branch."
