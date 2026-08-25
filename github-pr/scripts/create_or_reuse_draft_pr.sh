@@ -412,6 +412,16 @@ fi
 
 if [ -n "$existing_pr" ] && [ "$existing_pr" != "null" ]; then
   pr_number="$(printf '%s\n' "$existing_pr" | jq -r '.number')"
+  if [ -n "$title" ] || [ -n "$body" ]; then
+    set -- gh pr edit "$pr_number"
+    if [ -n "$title" ]; then
+      set -- "$@" --title "$title"
+    fi
+    if [ -n "$body" ]; then
+      set -- "$@" --body "$body"
+    fi
+    "$@" >/dev/null
+  fi
   if [ "$(printf '%s\n' "$existing_pr" | jq -r '.isDraft')" != "true" ]; then
     gh pr ready "$pr_number" --undo >/dev/null
   fi

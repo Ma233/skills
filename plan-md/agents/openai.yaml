@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan.md"
+  short_description: "Keep plan.md current, scoped, and under 100 lines."
+  default_prompt: "Use $plan-md to create or maintain plan.md as concise, disposable working state for the current task."

@@ -1,6 +1,6 @@
 # skills
 
-Codex skills for local review and GitHub PR workflows.
+Personal Codex skills for development workflows.
 
 ## Install
 
@@ -11,6 +11,17 @@ npx skills install -a codex https://github.com/Ma233/skills
 Restart Codex after installation.
 
 ## Available Skills
+
+### `$plan-md`
+
+Creates or maintains `plan.md` as disposable working state for one current task. It removes stale plans and history, synchronizes concrete references with the repository, and enforces a 100-line limit.
+
+Example prompts:
+
+```text
+Use $plan-md to create a plan.md for this task and keep it current while implementing.
+Use $plan-md to clean up the existing plan.md and continue from its current task.
+```
 
 ### `$auto-review-loop`
 
@@ -29,13 +40,13 @@ Use $auto-review-loop to review changes since <sha-before-latest-commit>.
 
 ### `$github-pr`
 
-Creates or reuses a draft GitHub pull request for the current branch. It can commit relevant local changes, push the branch, and open the draft PR when needed.
+Creates or updates a draft GitHub pull request for the current branch. It analyzes the committed diff, pushes existing commits when needed, and does not stage or commit worktree changes.
 
 Example prompts:
 
 ```text
 Use $github-pr to create a draft PR for this branch.
-Use $github-pr to commit my current changes, push, and open a draft PR.
+Use $github-pr to update the existing draft PR for this branch.
 ```
 
 ## Requirements
