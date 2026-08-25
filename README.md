@@ -40,7 +40,7 @@ Use $auto-review-loop to review changes since <sha-before-latest-commit>.
 
 ### `$github-pr`
 
-Creates or updates a draft GitHub pull request for the current branch. It analyzes the committed diff, pushes existing commits when needed, and does not stage or commit worktree changes.
+Creates or updates a draft GitHub pull request. For an explicit PR request, it can commit relevant local changes, push the branch, and create a new PR when an earlier PR for the branch is already merged or closed.
 
 Example prompts:
 
