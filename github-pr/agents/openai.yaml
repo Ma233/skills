@@ -1,4 +1,4 @@
 interface:
   display_name: "GitHub PR"
-  short_description: "Create or update a requested draft GitHub PR."
-  default_prompt: "Use $github-pr to create or update the requested draft pull request for the current branch."
+  short_description: "Create a draft PR or update an existing GitHub PR."
+  default_prompt: "Use $github-pr to create a draft pull request or update the existing pull request for the current branch while preserving its review state."

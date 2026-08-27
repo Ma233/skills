@@ -16,7 +16,8 @@ usage() {
   cat <<'EOF'
 Usage: create_or_reuse_draft_pr.sh [--branch <branch>] [--repo <owner/repo>] [--base <branch>] [--title <title>] [--body <body>]
 
-Create or reuse a draft pull request for a branch.
+Create a draft pull request or reuse an existing pull request for a branch.
+When reusing a pull request, preserve its draft or ready-for-review state.
 EOF
 }
 
@@ -421,9 +422,6 @@ if [ -n "$existing_pr" ] && [ "$existing_pr" != "null" ]; then
       set -- "$@" --body "$body"
     fi
     "$@" >/dev/null
-  fi
-  if [ "$(printf '%s\n' "$existing_pr" | jq -r '.isDraft')" != "true" ]; then
-    gh pr ready "$pr_number" --undo >/dev/null
   fi
   gh pr view "$pr_number" --json number,url,title,headRefName,isDraft --jq '. + {status: "reused"}'
   exit 0
