@@ -1,6 +1,0 @@
-interface:
-  display_name: "Auto Review Loop"
-  short_description: "Loop on local Codex review findings."
-  default_prompt: "Use $auto-review-loop to repeatedly run local codex review against the requested base, commit, or default remote main/master branch, classify findings, fix valid issues, verify changes, and stop when no actionable feedback remains or human input is required."
-policy:
-  allow_implicit_invocation: false
